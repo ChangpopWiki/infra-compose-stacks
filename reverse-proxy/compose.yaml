@@ -16,6 +16,8 @@ services:
       - caddy_data:/data
       - caddy_config:/config
       - ./var/log:/log
+      # 소켓 파일은 재접속마다 새로 생기므로 디렉터리째 마운트한다.
+      - /home/stats-tunnel/sock:/run/stats-tunnel:ro
     read_only: true
     tmpfs:
       - /tmp

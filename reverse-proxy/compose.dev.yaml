@@ -2,6 +2,9 @@ services:
   reverse-proxy:
     environment:
       - BASE_URL=${BASE_URL:-chp.localhost:80}
+    volumes:
+      # 운영 경로를 쓰면 Docker가 개발 기기에 /home/stats-tunnel을 만든다.
+      - ./var/stats-tunnel:/run/stats-tunnel:ro
     depends_on:
       caddy-validate:
         condition: service_completed_successfully

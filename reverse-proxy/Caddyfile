@@ -18,8 +18,28 @@
 
 {$BASE_URL} {
 	log
+
+	# 통계 스크립트가 쓰는 주소만 통계 서버로 보낸다.
+	@stats path /-/stats/script.js /-/stats/track /-/stats/site/tracking-config/* /-/stats/replay.js /-/stats/session-replay/record/*
+
 	route {
 		crowdsec
+
+		handle @stats {
+			uri path_regexp ^/-/stats/ /api/
+			# 통계 서버가 SSH 터널로 열어 둔 소켓
+			reverse_proxy unix//run/stats-tunnel/rybbit.sock {
+				# 이 서버 앞에 프록시가 없으므로 접속 IP가 곧 방문자 IP다.
+				header_up X-Real-IP {client_ip}
+				# 위키 로그인 쿠키를 통계 서버에 넘기지 않는다.
+				header_up -Cookie
+			}
+		}
+
+		# 나머지 /-/stats/ 요청은 위키로 보내지 않는다.
+		handle /-/stats/* {
+			respond 404
+		}
 
 		redir /premiere-relay-archive /premiere-relay-archive/ 301
 
